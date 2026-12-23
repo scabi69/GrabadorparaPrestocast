@@ -508,11 +508,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
 
-        // Activar Modo Silencio antes de la cuenta atrás si la opción está habilitada
-        if (_uiState.value.silentModeEnabled) {
-            activateSilentMode()
-        }
-
         countdownJob?.cancel()
         countdownJob = viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
@@ -532,6 +527,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.value = _uiState.value.copy(countdownSecondsRemaining = 1)
             // Segundo 3 de margen extra de silencio antes de iniciar la grabación real
             delay(1000)
+
+            // Activar Modo Silencio tras la cuenta atrás y los pitidos de aviso, justo antes del inicio real de la grabación
+            if (_uiState.value.silentModeEnabled) {
+                activateSilentMode()
+            }
 
             // Inicio Real de la Grabación tras la cuenta atrás previa
             performActualStartRecording()

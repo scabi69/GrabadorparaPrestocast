@@ -69,6 +69,10 @@
 
 ## 📜 Historial de Cambios (Changelog)
 
+### 🟢 v1.4.0.1
+- **Ajuste en la Secuencia del Modo Silencio**: Se trasladó la activación del Modo Silencio para que ocurra justamente tras completar la cuenta atrás y la emisión de los pitidos de aviso (1200 Hz y 1800 Hz), asegurando que los tonos de advertencia sean siempre audibles antes de silenciar el dispositivo para la grabación.
+- **Subida de Versión**: Actualizado a `v1.4.0.1` (`versionCode = 20`).
+
 ### 🟢 v1.4.0.0
 - **Incremento de Pausa en Teleprompter**: Aumentado el tiempo de espera inicial para el autodesplazamiento del guión a 4 segundos (+2s adicionales) para mayor holgura antes del movimiento.
 - **Vúmetro de Onda en Pantalla de Grabación**: Añadido un vúmetro dinámico de barras de ecualizador justo a la izquierda del contador de tiempo de grabación que reacciona en tiempo real a la amplitud de la voz sin alterar los tamaños del temporizador ni los botones.
