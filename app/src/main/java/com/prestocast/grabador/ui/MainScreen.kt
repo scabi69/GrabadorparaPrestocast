@@ -13,6 +13,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -402,6 +404,11 @@ fun MainScreen(
                                     val formattedTime = formatTime(seconds * 1000L)
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         if (uiState.recordingStatus == RecordingStatus.Recording) {
+                                            WaveVuMeter(
+                                                amplitude = uiState.currentAmplitude,
+                                                isRecording = true,
+                                                modifier = Modifier.padding(end = 6.dp)
+                                            )
                                             Box(
                                                 modifier = Modifier
                                                     .size(12.dp)
@@ -551,15 +558,15 @@ fun MainScreen(
                             }
 
                             // Bucle continuo de autodesplazamiento conducido por recordingStatus, isAutoScrollEnabled y autoScrollSpeed
-                            // Se retrasa 2 segundos al comenzar la grabación antes de empezar a desplazarse
+                            // Se retrasa 4 segundos al comenzar la grabación antes de empezar a desplazarse
                             LaunchedEffect(
                                 uiState.recordingStatus,
                                 uiState.isAutoScrollEnabled,
                                 uiState.autoScrollSpeed
                             ) {
                                 if (uiState.recordingStatus == RecordingStatus.Recording && uiState.isAutoScrollEnabled) {
-                                    if (uiState.recordingTimeSeconds < 2L) {
-                                        delay(2000)
+                                    if (uiState.recordingTimeSeconds < 4L) {
+                                        delay(4000)
                                     }
                                     while (uiState.recordingStatus == RecordingStatus.Recording && uiState.isAutoScrollEnabled) {
                                         delay(40) // 25 FPS
@@ -1137,7 +1144,59 @@ fun MainScreen(
 }
 
 @Composable
+fun WaveVuMeter(
+    amplitude: Int,
+    isRecording: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val targetNormalized = if (isRecording) {
+        (amplitude / 12000f).coerceIn(0.18f, 1.0f)
+    } else {
+        0.15f
+    }
+
+    val animatedAmp by animateFloatAsState(
+        targetValue = targetNormalized,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "VuMeterAmplitude"
+    )
+
+    val barMultipliers = listOf(0.5f, 0.9f, 0.6f, 1.0f, 0.4f)
+
+    Row(
+        modifier = modifier.height(22.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        barMultipliers.forEach { factor ->
+            val barHeightFraction = (animatedAmp * factor).coerceIn(0.15f, 1.0f)
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .fillMaxHeight(barHeightFraction)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(RecordingRed)
+            )
+        }
+    }
+}
+
+@Composable
 fun SplashScreenContent() {
+    val progress = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 2000, easing = LinearEasing)
+        )
+    }
+
+    val pValue = progress.value
+    val iconScale = 1f + 0.20f * kotlin.math.sin(pValue * Math.PI * 4).toFloat()
+    val ringScale = 1f + (pValue * 0.75f)
+    val ringAlpha = (1f - pValue).coerceIn(0f, 1f) * 0.55f
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1163,28 +1222,48 @@ fun SplashScreenContent() {
         ) {
             Spacer(Modifier.height(30.dp))
 
-            // Central Logo Hero con espaciado amplio
+            // Central Logo Hero con espaciado amplio y animación de ondas que dura exactamente los 2.0s del splash
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(28.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 16.dp,
-                    modifier = Modifier.size(120.dp)
-                ) {
+                Box(contentAlignment = Alignment.Center) {
+                    // Anillo expansivo de ondas en el fondo
                     Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .size(120.dp)
+                            .graphicsLayer {
+                                scaleX = ringScale
+                                scaleY = ringScale
+                                alpha = ringAlpha
+                            }
+                            .clip(CircleShape)
+                            .background(RecordingRed)
+                    )
+
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 16.dp,
+                        modifier = Modifier.size(120.dp)
                     ) {
-                        Icon(
-                            Icons.Default.GraphicEq,
-                            contentDescription = null,
-                            tint = RecordingRed,
-                            modifier = Modifier.size(68.dp)
-                        )
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Icon(
+                                Icons.Default.GraphicEq,
+                                contentDescription = null,
+                                tint = RecordingRed,
+                                modifier = Modifier
+                                    .size(68.dp)
+                                    .graphicsLayer {
+                                        scaleX = iconScale
+                                        scaleY = iconScale
+                                    }
+                            )
+                        }
                     }
                 }
 

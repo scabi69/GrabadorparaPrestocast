@@ -1104,7 +1104,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         lastBeepPlayedSec = -1L
         timerJob = viewModelScope.launch {
             while (true) {
-                delay(200)
+                delay(100)
                 if (_uiState.value.recordingStatus == RecordingStatus.Recording) {
                     val now = System.currentTimeMillis()
                     val elapsedMs = (now - recordingStartTimeMs - totalPausedDurationMs).coerceAtLeast(0L)

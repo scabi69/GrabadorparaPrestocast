@@ -69,6 +69,12 @@
 
 ## 📜 Historial de Cambios (Changelog)
 
+### 🟢 v1.4.0.0
+- **Incremento de Pausa en Teleprompter**: Aumentado el tiempo de espera inicial para el autodesplazamiento del guión a 4 segundos (+2s adicionales) para mayor holgura antes del movimiento.
+- **Vúmetro de Onda en Pantalla de Grabación**: Añadido un vúmetro dinámico de barras de ecualizador justo a la izquierda del contador de tiempo de grabación que reacciona en tiempo real a la amplitud de la voz sin alterar los tamaños del temporizador ni los botones.
+- **Animación en Pantalla Splash**: Implementada animación síncrona de ondas y pulso en el icono del Splash Screen ajustada exactamente a los 2.0 segundos que dura la pantalla inicial.
+- **Subida de Versión**: Actualizado a `v1.4.0.0` (`versionCode = 19`).
+
 ### 🟢 v1.3.6.1
 - **Cambio de Modo No Molestar a Modo Silencio**: Se reemplazó la activación de No Molestar por el Modo Silencio (`AudioManager.RINGER_MODE_SILENT`), asegurando compatibilidad en teléfonos Xiaomi / MIUI / HyperOS y Android en general.
 - **Restauración Automática de Sonido**: Al finalizar o cancelar la grabación, la aplicación restaura automáticamente el modo de sonido previo que tenía el teléfono.
