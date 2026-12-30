@@ -77,18 +77,23 @@ dependencies {
 }
 
 // Copia automática de la APK compilada con el formato "Grabador.Prestocast.<version>.apk"
-tasks.matching { it.name.startsWith("assemble") }.configureEach {
+tasks.matching { it.name == "assembleDebug" || it.name == "assembleRelease" }.configureEach {
+    val variantDirName = name.removePrefix("assemble").replaceFirstChar { it.lowercase(Locale.US) }
+    val apkVariantDir = layout.buildDirectory.dir("outputs/apk/$variantDirName")
+    val customName = "Grabador.Prestocast.$appVersionName.apk"
+    val rootApkCopy = rootProject.layout.projectDirectory.file(customName).asFile
+
     doLast {
-        val customName = "Grabador.Prestocast.$appVersionName.apk"
-        val apkOutputs = file("build/outputs/apk")
-        if (apkOutputs.exists()) {
-            apkOutputs.walkTopDown().filter { it.extension == "apk" && !it.name.startsWith("Grabador.Prestocast") }.forEach { apk ->
-                val rootCopy = file("${rootProject.projectDir}/$customName")
-                val localCopy = file("${apk.parent}/$customName")
-                apk.copyTo(rootCopy, overwrite = true)
+        val variantDir = apkVariantDir.get().asFile
+        if (!variantDir.exists()) return@doLast
+
+        variantDir.listFiles()
+            ?.filter { it.isFile && it.extension == "apk" && !it.name.startsWith("Grabador.Prestocast") }
+            ?.forEach { apk ->
+                val localCopy = apk.parentFile.resolve(customName)
+                apk.copyTo(rootApkCopy, overwrite = true)
                 apk.copyTo(localCopy, overwrite = true)
-                println("APK copiada con éxito: ${rootCopy.absolutePath}")
+                println("APK copiada con éxito ($variantDirName): ${rootApkCopy.absolutePath}")
             }
-        }
     }
 }
