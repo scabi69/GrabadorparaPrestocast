@@ -69,6 +69,10 @@
 
 ## 📜 Historial de Cambios (Changelog)
 
+### 🟢 v1.4.0.2
+- **Reorganización de la Pantalla de Postproceso de Auphonic**: Rediseñada `AuphonicResultScreen` para que quepa en una sola pantalla sin eliminar ninguna opción ni dato: título de `TopAppBar` en una sola línea, métricas de duración (`Original`, `Recibido MP3` y `Excedente`) dispuestas en fila horizontal, reproductor compacto con botón circular y tiempos alineados bajo el `Slider`, opciones de recorte más compactas con selección en toda la fila (`selectable` / `Role.RadioButton`), y barra inferior optimizada con soporte *edge-to-edge*.
+- **Subida de Versión**: Actualizado a `v1.4.0.2` (`versionCode = 21`).
+
 ### 🟢 v1.4.0.1
 - **Ajuste en la Secuencia del Modo Silencio**: Se trasladó la activación del Modo Silencio para que ocurra justamente tras completar la cuenta atrás y la emisión de los pitidos de aviso (1200 Hz y 1800 Hz), asegurando que los tonos de advertencia sean siempre audibles antes de silenciar el dispositivo para la grabación.
 - **Subida de Versión**: Actualizado a `v1.4.0.1` (`versionCode = 20`).

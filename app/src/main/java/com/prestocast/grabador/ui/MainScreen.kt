@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -31,6 +33,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -1442,14 +1445,26 @@ fun AuphonicResultScreen(
         }
     }
 
+    val trimOptions = listOf(
+        Triple(TrimMode.TRIM_END, "Cortar al final", "Conserva el inicio y desecha la cola sobrante"),
+        Triple(TrimMode.TRIM_START, "Cortar al inicio", "Conserva el final y desecha la cabecera sobrante"),
+        Triple(TrimMode.NO_TRIM, "Sin recortar", "Mantener todo el audio recibido sin recortes")
+    )
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .navigationBarsPadding()
             .imePadding(),
         topBar = {
             TopAppBar(
-                title = { Text("Ajuste de Recorte y Codificación MP3") },
+                title = {
+                    Text(
+                        "Ajuste de Recorte y Codificación MP3",
+                        fontSize = 16.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = {
                         resultPlayer.stop()
@@ -1472,17 +1487,19 @@ fun AuphonicResultScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        .navigationBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     OutlinedButton(
                         onClick = {
                             resultPlayer.stop()
                             onBack()
                         },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(0.75f),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                     ) {
-                        Text("Cancelar")
+                        Text("Cancelar", maxLines = 1)
                     }
 
                     Button(
@@ -1490,8 +1507,9 @@ fun AuphonicResultScreen(
                             resultPlayer.stop()
                             onApplyAndSave(selectedTrimMode)
                         },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = AuphonicOrange)
+                        modifier = Modifier.weight(1.35f),
+                        colors = ButtonDefaults.buttonColors(containerColor = AuphonicOrange),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                     ) {
                         Icon(
                             Icons.Default.Check,
@@ -1499,7 +1517,12 @@ fun AuphonicResultScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text("Aplicar y Guardar MP3", fontWeight = FontWeight.Bold)
+                        Text(
+                            "Aplicar y Guardar MP3",
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
@@ -1509,9 +1532,9 @@ fun AuphonicResultScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(horizontal = 12.dp, vertical = 10.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // Audio Information Card
             Card(
@@ -1521,30 +1544,60 @@ fun AuphonicResultScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
                         text = "Audio Recibido de Auphonic (MP3 Nativo)",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    Text(
-                        text = "Nombre final a guardar: $targetFileName",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                    Text(text = "Duración original: ${formatTime(originalDurationMs)}", style = MaterialTheme.typography.bodySmall)
-                    Text(text = "Duración recibida MP3: ${formatTime(rawDurationMs)}", style = MaterialTheme.typography.bodySmall)
-                    if (exceedMs > 0) {
-                        Text(
-                            text = "Excedente a recortar: ${formatTime(exceedMs)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.AudioFile,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
                         )
+                        Text(
+                            text = "Nombre final a guardar: $targetFileName",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    HorizontalDivider()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        DurationMetricChip(
+                            label = "Original",
+                            value = formatTime(originalDurationMs),
+                            highlighted = false,
+                            modifier = Modifier.weight(1f)
+                        )
+                        DurationMetricChip(
+                            label = "Recibido MP3",
+                            value = formatTime(rawDurationMs),
+                            highlighted = false,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (exceedMs > 0) {
+                            DurationMetricChip(
+                                label = "Excedente",
+                                value = formatTime(exceedMs),
+                                highlighted = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
             }
@@ -1557,8 +1610,8 @@ fun AuphonicResultScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
                         text = "Reproducir Audio Recibido (Para verificar inicio/final)",
@@ -1592,34 +1645,49 @@ fun AuphonicResultScreen(
                                         resultPlayer.seekTo(currentPosMs)
                                     }
                                 }
-                            }
+                            },
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
                         ) {
                             Icon(
                                 imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                                 contentDescription = "Reproducir / Pausar Audio Recibido",
-                                modifier = Modifier.size(32.dp)
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(28.dp)
                             )
                         }
 
-                        val floatPos = currentPosMs.toFloat()
-                        val floatTotal = rawDurationMs.coerceAtLeast(1L).toFloat()
-                        Slider(
-                            value = floatPos.coerceIn(0f, floatTotal),
-                            onValueChange = {
-                                currentPosMs = it.toInt()
-                                resultPlayer.seekTo(currentPosMs)
-                            },
-                            valueRange = 0f..floatTotal,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                        Column(modifier = Modifier.weight(1f)) {
+                            val floatPos = currentPosMs.toFloat()
+                            val floatTotal = rawDurationMs.coerceAtLeast(1L).toFloat()
+                            Slider(
+                                value = floatPos.coerceIn(0f, floatTotal),
+                                onValueChange = {
+                                    currentPosMs = it.toInt()
+                                    resultPlayer.seekTo(currentPosMs)
+                                },
+                                valueRange = 0f..floatTotal,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(30.dp)
+                            )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(text = formatTime(currentPosMs.toLong()), style = MaterialTheme.typography.bodySmall)
-                        Text(text = formatTime(rawDurationMs), style = MaterialTheme.typography.bodySmall)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = formatTime(currentPosMs.toLong()),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                                Text(
+                                    text = formatTime(rawDurationMs),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -1632,8 +1700,9 @@ fun AuphonicResultScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                        .selectableGroup(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
                         text = "Selecciona la forma de recuadrar la duración exacta:",
@@ -1641,65 +1710,103 @@ fun AuphonicResultScreen(
                         fontWeight = FontWeight.Bold
                     )
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (selectedTrimMode == TrimMode.TRIM_END) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                            .padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = selectedTrimMode == TrimMode.TRIM_END,
-                            onClick = { selectedTrimMode = TrimMode.TRIM_END }
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Column {
-                            Text("Cortar al final", fontWeight = FontWeight.Bold)
-                            Text("Conserva el inicio y desecha la cola sobrante", style = MaterialTheme.typography.bodySmall)
+                    trimOptions.forEach { (mode, title, description) ->
+                        val isSelected = selectedTrimMode == mode
+                        val borderColor = if (isSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
                         }
-                    }
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (selectedTrimMode == TrimMode.TRIM_START) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                            .padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = selectedTrimMode == TrimMode.TRIM_START,
-                            onClick = { selectedTrimMode = TrimMode.TRIM_START }
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Column {
-                            Text("Cortar al inicio", fontWeight = FontWeight.Bold)
-                            Text("Conserva el final y desecha la cabecera sobrante", style = MaterialTheme.typography.bodySmall)
+                        val bgColor = if (isSelected) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                        } else {
+                            Color.Transparent
                         }
-                    }
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (selectedTrimMode == TrimMode.NO_TRIM) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                            .padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = selectedTrimMode == TrimMode.NO_TRIM,
-                            onClick = { selectedTrimMode = TrimMode.NO_TRIM }
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Column {
-                            Text("Sin recortar", fontWeight = FontWeight.Bold)
-                            Text("Mantener todo el audio recibido sin recortes", style = MaterialTheme.typography.bodySmall)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(bgColor)
+                                .border(1.dp, borderColor, RoundedCornerShape(10.dp))
+                                .selectable(
+                                    selected = isSelected,
+                                    onClick = { selectedTrimMode = mode },
+                                    role = Role.RadioButton
+                                )
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = isSelected,
+                                onClick = null
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DurationMetricChip(
+    label: String,
+    value: String,
+    highlighted: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val bgColor = if (highlighted) {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+    } else {
+        MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
+    }
+    val labelColor = if (highlighted) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f)
+    }
+    val valueColor = if (highlighted) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(bgColor)
+            .padding(horizontal = 6.dp, vertical = 5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = labelColor,
+            fontWeight = if (highlighted) FontWeight.SemiBold else FontWeight.Normal,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = valueColor,
+            maxLines = 1
+        )
     }
 }
 
